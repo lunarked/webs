@@ -80,37 +80,41 @@
 .wi-value h3{font-size:17px !important;margin:0 0 4px !important}
 .wi-value p{font-size:15px;line-height:1.5;margin:0 !important;color:#4a3b3a !important}
 .wi-ico{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid #ead3d1;display:flex;align-items:center;justify-content:center;font-size:21px}
-.wi-callbar{display:none}
 .wi-card a{overflow-wrap:anywhere}
 .wi-card p a,.wi-card li a{color:#7a2e2a;font-weight:600}
-.wi-callbar,.wi-callbar a,.wi-topbar,.wi-btn{font-family:"Open Sans",Helvetica,Arial,sans-serif}
+.wi-topbar,.wi-btn{font-family:"Open Sans",Helvetica,Arial,sans-serif}
+.wi-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.wi-actions .wi-btn{margin:0}
+.wi-sublink{margin:12px 0 0 !important;font-size:16px}
+.wi-sublink a{color:#7a2e2a;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(122,46,42,.35)}
 @media (max-width:767px){
   html,body{overflow-x:hidden}
-  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   .wi-topbar{display:none}
-  .jtpl-logo img{max-width:170px !important;height:auto !important}
-  .jtpl-logo{padding-top:8px !important;padding-bottom:8px !important}
-  .j-meta-links{font-size:15px}
+  .jtpl-header,.jtpl-header__inner{padding-bottom:0 !important;min-height:0 !important}
+  .jtpl-logo{padding:6px 0 14px !important;margin:0 !important;min-height:0 !important}
+  .jtpl-logo .j-module,.jtpl-logo figure{padding:0 !important;margin:0 auto !important}
+  .jtpl-logo img{max-width:130px !important;height:auto !important}
+  .jtpl-content{padding-top:14px !important}
   .jtpl-content__inner{padding-left:12px !important;padding-right:12px !important}
   .jtpl-section-main,.jtpl-section-aside{width:100% !important;max-width:100% !important;float:none !important;padding-left:0 !important;padding-right:0 !important}
-  .wi-card{padding:18px 16px;border-radius:12px;margin-bottom:14px;font-size:16px}
-  .wi-card h1{font-size:26px}
-  .wi-card h2{font-size:21px}
+  .wi-card{padding:18px 16px;border-radius:14px;margin-bottom:12px;font-size:16px;line-height:1.55}
+  .wi-card h1{font-size:25px;line-height:1.2}
+  .wi-card h2{font-size:20px}
   .wi-card h3{font-size:17px}
-  .wi-lead{font-size:17px}
-  .wi-btn{display:block;width:100%;box-sizing:border-box;text-align:center;margin:10px 0 0;font-size:18px;padding:14px 16px}
+  .wi-lead{font-size:16px}
+  .wi-slogan{font-size:14px}
+  .wi-btn{display:block;box-sizing:border-box;text-align:center;font-size:16px;padding:12px 14px;border-radius:10px;margin:10px 0 0}
+  .wi-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .wi-actions .wi-btn{margin:0}
   .wi-grid,.wi-values{grid-template-columns:1fr;gap:10px}
   .wi-quality{gap:14px;align-items:flex-start}
-  .wi-grade{width:62px;height:62px;font-size:24px}
+  .wi-grade{width:58px;height:58px;font-size:22px}
   .wi-steps li{padding-left:46px}
-  .wi-steps li:before{width:34px;height:34px;font-size:17px}
+  .wi-steps li:before{width:34px;height:34px;font-size:16px}
   .wi-form button{width:100%}
   .wi-pill{font-size:14px}
-  .j-meta-links{line-height:2.2;text-align:center;padding:0 10px}
+  .j-meta-links{font-size:15px;line-height:2.2;text-align:center;padding:0 10px}
   .jtpl-footer__navigation a{display:inline-block;padding:8px 6px}
-  .wi-callbar{display:flex !important;position:fixed;left:0;right:0;bottom:0;z-index:1000;background:#7a2e2a;box-shadow:0 -2px 10px rgba(0,0,0,.25);padding:0 0 env(safe-area-inset-bottom)}
-  .wi-callbar a{flex:1;color:#fff;font-weight:700;font-size:18px;text-decoration:none;text-align:center;padding:16px 6px}
-  .wi-callbar a.wa{background:#1f8f4e}
 }
 </style>
 
@@ -217,7 +221,6 @@
 <!-- END main.sass -->
 </div>
 
-<div class="wi-callbar"><a href="tel:+4971217494760">📞 Anrufen</a><a class="wa" href="https://wa.me/491748216095?text=Hallo%2C%20ich%20m%C3%B6chte%20mich%20%C3%BCber%20Ihre%20Pflegeleistungen%20informieren." target="_blank" rel="noopener">💬 WhatsApp</a></div>
 
 </body>
 </html>
