@@ -59,7 +59,10 @@
 .wi-steps li:before{content:counter(s);position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:#7a2e2a;color:#fff;font-weight:700;font-size:19px;display:flex;align-items:center;justify-content:center}
 .wi-contact p{margin:0 0 8px}
 .wi-contact a{color:#7a2e2a;font-weight:700}
-.wi-btn--wa{background:#1f8f4e}
+.wi-btn--wa{background:#1f8f4e;box-shadow:0 3px 10px rgba(31,143,78,.3)}
+.wi-btn--mail{background:#fff;color:#7a2e2a !important;border:2px solid #7a2e2a}
+.wi-btn--mail:hover{background:#f7eceb}
+.wi-actions .wi-btn--wa{order:-1}
 .wi-btn--wa:hover{background:#17703c}
 .wi-quality{display:flex;gap:20px;align-items:center;border-left:6px solid #1f8f4e}
 .wi-grade{flex:0 0 auto;width:86px;height:86px;border-radius:50%;background:#1f8f4e;color:#fff;font-size:32px;font-weight:800;display:flex;align-items:center;justify-content:center}
@@ -83,6 +86,11 @@
 .wi-card a{overflow-wrap:anywhere}
 .wi-card p a,.wi-card li a{color:#7a2e2a;font-weight:600}
 .wi-topbar,.wi-btn{font-family:"Open Sans",Helvetica,Arial,sans-serif}
+.wi-wa-hero{display:flex;gap:14px;align-items:center;background:#1f8f4e;color:#fff !important;text-decoration:none;border-radius:12px;padding:16px 18px;margin:6px 0 16px;box-shadow:0 3px 12px rgba(31,143,78,.3);line-height:1.4}
+.wi-wa-hero:hover{background:#17703c}
+.wi-wa-hero strong{font-size:20px}
+.wi-wa-ico{font-size:30px}
+.wi-wa-num{font-weight:700}
 .wi-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .wi-actions .wi-btn{margin:0}
 .wi-sublink{margin:12px 0 0 !important;font-size:16px}
@@ -105,6 +113,7 @@
   .wi-slogan{font-size:14px}
   .wi-btn{display:block;box-sizing:border-box;text-align:center;font-size:16px;padding:12px 14px;border-radius:10px;margin:10px 0 0}
   .wi-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .wi-actions .wi-btn--wa{grid-column:1/-1;font-size:18px;padding:14px}
   .wi-actions .wi-btn{margin:0}
   .wi-grid,.wi-values{grid-template-columns:1fr;gap:10px}
   .wi-quality{gap:14px;align-items:flex-start}
@@ -123,7 +132,6 @@
 <body class="body cc-page cc-page-index cc-indexpage j-m-gallery-styles j-m-video-styles j-m-hr-styles j-m-header-styles j-m-text-styles j-m-emotionheader-styles j-m-htmlCode-styles j-m-rss-styles j-m-form-styles-disabled j-m-table-styles j-m-textWithImage-styles j-m-downloadDocument-styles j-m-imageSubtitle-styles j-m-flickr-styles j-m-googlemaps-styles j-m-blogSelection-styles-disabled j-m-comment-styles j-m-jimdo-styles j-m-profile-styles j-m-guestbook-styles j-m-promotion-styles j-m-twitter-styles j-m-hgrid-styles j-m-shoppingcart-styles j-m-catalog-styles j-m-product-styles-disabled j-m-facebook-styles j-m-sharebuttons-styles j-m-formnew-styles-disabled j-m-callToAction-styles j-m-turbo-styles j-m-spacing-styles j-m-googleplus-styles j-m-dummy-styles j-m-search-styles j-m-booking-styles j-m-socialprofiles-styles j-m-section-styles j-footer-styles cc-pagemode-default cc-content-parent" id="page-3065952225">
 
 <div class="wi-topbar">
-  <span>📞 <a href="tel:+4971217494760">07121 74947-60</a></span>
   <span>💬 <a href="https://wa.me/491748216095?text=Hallo%2C%20ich%20m%C3%B6chte%20mich%20%C3%BCber%20Ihre%20Pflegeleistungen%20informieren." target="_blank" rel="noopener">WhatsApp</a></span>
   <span>✉️ <a href="mailto:info@wissawie.de">info@wissawie.de</a></span>
   <span>📍 In Scherrengärten 19, 72766 Reutlingen</span>
@@ -203,7 +211,7 @@
       <aside class="jtpl-section-aside"><div class="wi-card wi-contact">
   <h2>Kontakt</h2>
   <p><strong>Wissawie GmbH</strong><br/>In Scherrengärten 19<br/>72766 Reutlingen</p>
-  <p>📞 <a href="tel:+4971217494760">07121 74947-60</a><br/>💬 <a href="https://wa.me/491748216095?text=Hallo%2C%20ich%20m%C3%B6chte%20mich%20%C3%BCber%20Ihre%20Pflegeleistungen%20informieren." target="_blank" rel="noopener">WhatsApp: 0174 8216095</a><br/>📠 07121 74947-59<br/>✉️ <a href="mailto:info@wissawie.de">info@wissawie.de</a></p>
+  <p>💬 <a href="https://wa.me/491748216095?text=Hallo%2C%20ich%20m%C3%B6chte%20mich%20%C3%BCber%20Ihre%20Pflegeleistungen%20informieren." target="_blank" rel="noopener">WhatsApp: 0174 8216095</a><br/>✉️ <a href="mailto:info@wissawie.de">info@wissawie.de</a></p>
   <p><strong>Bürozeiten</strong><br/>Mo.–Do. 9:00–14:00 Uhr<br/>Termine nach Vereinbarung<br/>Sa. und So. geschlossen</p>
   <p><a href="https://www.google.com/maps/search/?api=1&amp;query=In+Scherreng%C3%A4rten+19%2C+72766+Reutlingen" target="_blank" rel="noopener">Route in Google Maps öffnen</a></p>
   <a class="wi-btn" href="WIWI-kontakt.html" style="font-size:17px">Rückruf anfragen</a>
