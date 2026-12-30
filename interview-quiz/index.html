@@ -25,11 +25,7 @@ button:focus-visible,select:focus-visible,summary:focus-visible,h2:focus-visible
 .opts .no{border-color:var(--red);color:var(--red)}
 .opts button:disabled{cursor:default;opacity:1}
 .plain{background:none;border-color:transparent;text-align:center;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
-.ans{background:var(--card);border-radius:8px;padding:16px 18px;margin-bottom:12px}
-.ans h3{font-size:14px;font-weight:600;margin:0;color:var(--soft)}
-.ans p{font-size:20px;line-height:1.35;font-weight:600;margin:2px 0 14px}.ans p:last-child{margin:0}
-.ans .want{color:var(--teal)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two button{text-align:center}
+h3{font-size:16px;font-weight:800;margin:18px 0 8px}li span{display:block;color:var(--teal);font-weight:600}
 .main{background:var(--teal);border-color:var(--teal);color:var(--on);text-align:center}
 details{margin-top:28px;border-top:1.5px solid var(--line)}summary{cursor:pointer;font-weight:600;padding:13px 0;min-height:48px}
 label{display:block;font-size:15px;font-weight:600;margin-bottom:12px}label select{margin-top:4px}
@@ -160,20 +156,35 @@ const Q=[
 const KEY='lp-quiz-v1',$=i=>document.getElementById(i),by=Object.fromEntries(Q.map(q=>[q[0],q]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-// marks: id -> 1 known, 0 practice again. r: the current round
+// lines that mean nearly the same thing: never offered as a wrong answer to each other
+const NEAR=['BF6 OW2 SS7 DR2','ET8 OW6 EB2 EB5 EB6 HD1 HD2 HD3 HD4','AR4 AR5 AR6 LC6 DR6 ET2 ET4 IH5 SS2','IS1 IS2 IS5 IS6 TB1 TB3 TB6 FR3 FR5 LC5 IH3 DD6 AR2','SS1 SS5 OW3 OW5 SS8 IH6 DD4','IH2 IH3 TB6 SS8 OW1 OW3 BF6','EB1 EB2 EB4 EB8 AR7 ET8','ET7 EB3 EB7 EB5','FR4 IH4 IH1','AR1 AR2 BF1 BF2 BF4 BF5 LC3','CO5 DD5 DD6 DR4','CO7 HB1 HB5 CO8','ET1 ET3 HB1 HB5 TB2 TB4 TB5 AR3 AR7 ET5','DR1 FR2 BF2 DR5','DR2 HB8 LC3 FR3'].map(x=>x.split(' '));
+const near=(a,b)=>by[a][1]===by[b][1]||NEAR.some(g=>g.includes(a)&&g.includes(b));
+// marks: id -> 1 known, 0 practice again. r: the current round (v 2: two steps per question)
 let s={marks:{},r:null,which:'all',size:'10'};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.marks)s={...s,...o}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 const missed=()=>Q.filter(q=>s.marks[q[0]]===0);
-const options=id=>{const p=by[id][1];return mix([p,...mix(P.map((_,i)=>i).filter(i=>i!==p)).slice(0,3)])};
-function begin(list,single){s.r={ids:list.map(q=>q[0]),i:0,res:{},single,opts:null,pick:null,open:false};save();draw(true)}
+const names=id=>{const p=by[id][1];return mix([p,...mix(P.map((_,i)=>i).filter(i=>i!==p)).slice(0,3)])};
+const wants=id=>{const o=[id];for(const q of mix(Q)){if(o.length===4)break;if(o.every(x=>!near(x,q[0])))o.push(q[0])}return mix(o)};
+// step 0: what the interviewer wants, step 1: principle, step 2: both answered
+const card=()=>({step:0,w:null,p:null,wo:null,po:null});
+function begin(list,single){s.r={v:2,ids:list.map(q=>q[0]),i:0,res:{},single,c:card()};save();draw(true)}
 function newRound(){
   let l=s.which==='all'?Q:s.which==='missed'?missed():Q.filter(q=>q[1]===+s.which);
   if(!l.length)l=Q;
   begin(mix(l).slice(0,+s.size),/^\d+$/.test(s.which));
 }
-function mark(v){const r=s.r,id=r.ids[r.i];s.marks[id]=v;r.res[id]=v;r.i++;r.opts=null;r.pick=null;r.open=false;save();draw(true)}
-function choose(i){const r=s.r;if(r.open)return;r.pick=i;r.open=true;save();draw()}
+function answer(x){
+  const r=s.r,c=r.c,id=r.ids[r.i];
+  if(c.step===0){c.w=x;c.step=r.single?2:1}else{c.p=x;c.step=2}
+  if(c.step===2){const w=c.w===id,p=r.single||+c.p===by[id][1]&&c.p!=='';r.res[id]=[w,p];s.marks[id]=w&&p?1:0}
+  save();draw();
+}
+function next(){s.r.i++;s.r.c=card();save();draw(true)}
+// one list of choices; done shows which was right and which was picked
+function list(k,opts,label,right,pick,done){
+  return '<div class="opts">'+opts.filter(o=>!done||o===right||String(o)===String(pick)).map(o=>'<button data-k="'+k+'" data-o="'+o+'"'+(done?' disabled class="'+(o===right?'ok':'no')+'"':'')+'>'+esc(label(o))+(done?(o===right?' (correct)':' (your pick)'):'')+'</button>').join('')+'</div>';
+}
 function draw(focus){
   const r=s.r,n=r.ids.length,done=r.i>=n,v=$('view');
   $('count').textContent=done?'Round finished':'Question '+(r.i+1)+' of '+n;
@@ -183,27 +194,27 @@ function draw(focus){
   $('which').innerHTML='<option value="all">All principles</option><option value="missed">Practice again ('+m+')</option>'+P.map((p,i)=>'<option value="'+i+'">'+esc(p)+'</option>').join('');
   $('which').value=s.which;$('size').value=s.size;
   if(done){
-    const bad=r.ids.filter(i=>!r.res[i]);
-    v.innerHTML='<h2 tabindex="-1">You knew '+(n-bad.length)+' of '+n+'</h2>'+(bad.length?'<p class="hint">Look at these again:</p><ul>'+bad.map(i=>'<li><b>'+esc(P[by[i][1]])+'</b>'+esc(by[i][2])+'</li>').join('')+'</ul><button class="main" id="again">Repeat these '+bad.length+'</button>':'')+'<button class="plain" id="fresh">Start a new round</button>';
+    const all=r.ids.map(i=>r.res[i]),bad=r.ids.filter(i=>!(r.res[i][0]&&r.res[i][1]));
+    v.innerHTML='<h2 tabindex="-1">You knew '+(n-bad.length)+' of '+n+'</h2>'+(r.single?'':'<p>What the interviewer wants to see: <b>'+all.filter(x=>x[0]).length+' of '+n+'</b><br>Principle: <b>'+all.filter(x=>x[1]).length+' of '+n+'</b></p>')+(bad.length?'<p class="hint">Look at these again:</p><ul>'+bad.map(i=>'<li><b>'+esc(P[by[i][1]])+'</b>'+esc(by[i][2])+'<span>'+esc(by[i][3])+'</span></li>').join('')+'</ul><button class="main" id="again">Repeat these '+bad.length+'</button>':'')+'<button class="plain" id="fresh">Start a new round</button>';
     if(bad.length)$('again').onclick=()=>begin(mix(bad.map(i=>by[i])),r.single);
     $('fresh').onclick=newRound;
   }else{
-    const q=by[r.ids[r.i]];if(!r.opts){r.opts=options(q[0]);save()}
-    let h='<h2 tabindex="-1">'+esc(q[2])+'</h2>';
-    if(!r.open)h+='<p class="hint">Say what the interviewer wants to see'+(r.single?'.':', then pick the principle.')+'</p>';
-    if(!r.single)h+='<div class="opts">'+r.opts.map(o=>'<button data-o="'+o+'"'+(r.open?' disabled':'')+' class="'+(r.open?(o===q[1]?'ok':o===r.pick?'no':''):'')+'">'+esc(P[o])+(r.open?(o===q[1]?' (correct)':o===r.pick?' (your pick)':''):'')+'</button>').join('')+'</div>';
-    if(r.open)h+='<div class="ans" role="status"><h3>The interviewer wants to see</h3><p class="want">'+esc(q[3])+'</p><h3>Principle</h3><p>'+esc(P[q[1]])+'</p></div><div class="two"><button id="bad">Practice again</button><button id="good" class="main">I knew it</button></div>';
-    else h+='<button class="'+(r.single?'main':'plain')+'" id="show">Show the answer</button>';
+    const q=by[r.ids[r.i]],c=r.c;
+    if(!c.wo){c.wo=wants(q[0]);c.po=names(q[0]);save()}
+    let h='<h2 tabindex="-1">'+esc(q[2])+'</h2><h3>'+(r.single?'':'Step 1: ')+'What does the interviewer want to see?</h3>'+list('w',c.wo,o=>by[o][3],q[0],c.w,c.step>0);
+    if(!r.single&&c.step>0)h+='<h3 id="s2">Step 2: Which principle is it?</h3>'+list('p',c.po,o=>P[o],q[1],c.p,c.step>1);
+    if(c.step>1){const x=r.res[q[0]];h+='<p role="status"><b>'+(x[0]&&x[1]?'You knew this one.':'Marked to practice again.')+'</b></p><button class="main" id="next">'+(r.i+1<n?'Next question':'See your result')+'</button>'}
+    else h+='<button class="plain" id="show">I don\'t know, show me</button>';
     v.innerHTML=h;
-    v.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>choose(+b.dataset.o));
-    if(r.open){$('bad').onclick=()=>mark(0);$('good').onclick=()=>mark(1);$('good').scrollIntoView({block:'nearest'})}
-    else $('show').onclick=()=>choose(null);
+    v.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(b.dataset.o));
+    if(c.step>1){$('next').onclick=next;$('next').scrollIntoView({block:'nearest'})}
+    else{$('show').onclick=()=>answer('');if(c.step===1&&!focus)$('show').scrollIntoView({block:'nearest'})}
   }
   if(focus){scrollTo(0,0);v.querySelector('h2').focus({preventScroll:true})}
 }
 $('which').onchange=e=>{s.which=e.target.value;save()};
 $('size').onchange=e=>{s.size=e.target.value;save()};
 $('start').onclick=()=>{$('setup').open=false;newRound()};
-if(s.r&&s.r.ids.every(i=>by[i]))draw();else newRound();
+if(s.r&&s.r.v===2&&s.r.ids.every(i=>by[i]))draw();else newRound();
 }
 </script></body></html>
