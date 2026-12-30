@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interview question quiz</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Interview quiz">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#ffe3dc;--ink:#1a1817;--card:#fff;--teal:#0d7680;--red:#990f3d;--line:#d9b9b0;--soft:#5d4c47;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1512;--ink:#f7e9e4;--card:#2b211d;--teal:#5cc3cc;--red:#ff8fab;--line:#574740;--soft:#c9b3ab;--on:#1c1512}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:18px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h1{font-size:19px;font-weight:800;margin:0}
+#count{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+#bar{height:6px;background:var(--line);margin:10px 0 16px}#bar i{display:block;height:100%;background:var(--teal)}
+h2{font-size:clamp(23px,5.6vw,34px);line-height:1.2;font-weight:800;margin:0 0 14px;text-wrap:pretty}
+p{margin:0 0 14px}.hint{color:var(--soft);font-size:15px}
+button,select{font:600 16px/1.3 "Libre Franklin",system-ui,sans-serif;min-height:48px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;width:100%;text-align:left;cursor:pointer}
+button:focus-visible,select:focus-visible,summary:focus-visible,h2:focus-visible{outline:3px solid var(--teal);outline-offset:2px}h2:focus{outline:none}
+.opts{display:grid;gap:8px;margin-bottom:12px}
+.opts .ok{background:var(--teal);border-color:var(--teal);color:var(--on)}
+.opts .no{border-color:var(--red);color:var(--red)}
+.opts button:disabled{cursor:default;opacity:1}
+.plain{background:none;border-color:transparent;text-align:center;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.ans{background:var(--card);border-radius:8px;padding:16px 18px;margin-bottom:12px}
+.ans h3{font-size:14px;font-weight:600;margin:0;color:var(--soft)}
+.ans p{font-size:20px;line-height:1.35;font-weight:600;margin:2px 0 14px}.ans p:last-child{margin:0}
+.ans .want{color:var(--teal)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two button{text-align:center}
+.main{background:var(--teal);border-color:var(--teal);color:var(--on);text-align:center}
+details{margin-top:28px;border-top:1.5px solid var(--line)}summary{cursor:pointer;font-weight:600;padding:13px 0;min-height:48px}
+label{display:block;font-size:15px;font-weight:600;margin-bottom:12px}label select{margin-top:4px}
+ul{list-style:none;padding:0;margin:0 0 16px}li{padding:10px 0;border-top:1px solid var(--line)}li b{display:block;color:var(--red);font-size:15px}
+</style></head><body><main>
+<header><h1>Interview question quiz</h1><span id="count"></span></header>
+<div id="bar"><i></i></div>
+<section id="view"></section>
+<details id="setup"><summary>Change the round</summary>
+<label>Principle<select id="which"></select></label>
+<label>Number of questions<select id="size"><option value="10">10</option><option value="25">25</option><option value="999">All</option></select></label>
+<button class="main" id="start">Start new round</button>
+<p class="hint" id="total" style="margin-top:14px"></p>
+</details>
+</main>
+<script>
+{
+// P: principle names. Q: [id, principle index, question, what the interviewer wants to see]
+const P=["Are Right, A Lot", "Bias for Action", "Customer Obsession", "Deliver Results", "Dive Deep", "Earn Trust", "Frugality", "Have Backbone; Disagree and Commit", "Hire and Develop the Best", "Insist on the Highest Standards", "Invent and Simplify", "Learn and Be Curious", "Ownership", "Think Big", "Strive to Be Earth’s Best Employer", "Success and Scale Bring Broad Responsibility"];
+const Q=[
+["AR1", 0, "Tell me about a time when you didn’t have enough data to make the right decision.", "You can make a sound call with gaps in the data, and you know what you are assuming."],
+["AR2", 0, "Tell me about a strategic decision you had to make without clear data or benchmarks.", "You can compare options and risks when there is nothing to copy from."],
+["AR3", 0, "Tell me about a time when you made a difficult decision with input from many different sources (customers, stakeholders, partner teams, and so on).", "You listen to many sides, weigh them fairly, and still make a clear decision."],
+["AR4", 0, "We don’t always make the right decision all the time. Tell me about a time when you made a bad decision.", "You admit a real mistake, own the impact, and changed how you decide."],
+["AR5", 0, "We don’t always make the right judgment all the time. Tell me about a time when you made an error in judgment.", "You can see where your own thinking went wrong and correct it."],
+["AR6", 0, "Tell me about a time when you discovered that your idea was not the best course of action.", "You look for proof that you are wrong, and you let the better idea win."],
+["AR7", 0, "Describe a time when you brought different perspectives together to solve a problem.", "You actively seek other views, and they really change the solution."],
+["BF1", 1, "Give me an example of a calculated risk that you have taken where speed was critical.", "You move fast, but you know the risk and limit it."],
+["BF2", 1, "Tell me about a time when you worked against tight deadlines and didn’t have time to consider all options before making a decision.", "You know which facts matter most when there is no time for all of them."],
+["BF3", 1, "Describe a situation where you made an important business decision without consulting your manager.", "You use good judgment alone, within your limits, and keep your manager informed."],
+["BF4", 1, "Tell me about a time when you had to gather information and respond immediately to a situation.", "You stay calm, find the key facts fast, and act."],
+["BF5", 1, "Give me an example of when you had to make an important decision and had to decide between moving forward or gathering more information.", "You know when you have enough information, and what waiting would cost."],
+["BF6", 1, "Tell me about a time when you saw an issue that would impact your team and took a proactive approach to solve it.", "You see problems early and act before anyone asks you."],
+["CO1", 2, "Describe a difficult interaction you had with a customer.", "You stay respectful under pressure, solve the problem, and win back trust."],
+["CO2", 2, "Tell me about a time when you went above and beyond for a customer.", "You do more than your job requires because the customer matters to you."],
+["CO3", 2, "Give me an example of when you were able to anticipate a customer need with a solution/product they didn’t know they needed/wanted yet.", "You understand customers well enough to see needs they have not said."],
+["CO4", 2, "Give me an example of a time when you asked for customer feedback.", "You ask for feedback, even when it hurts, and you act on it."],
+["CO5", 2, "Tell me about a time when you evaluated the customer experience of your product or service.", "You check the real customer experience, not only your metrics."],
+["CO6", 2, "Tell me about a time when a customer came to you for something that wouldn’t actually address their need.", "You find the real need behind a request instead of just doing what was asked."],
+["CO7", 2, "Sometimes customers make unreasonable requests. Tell me about a time when you’ve had to push back or say no to a customer request.", "You can say no with respect and offer something better."],
+["CO8", 2, "Tell me about a time when you had to balance the needs of the customer with the needs of the business.", "You can balance both sides without losing the customer’s trust."],
+["DR1", 3, "Give me an example of a time when you were able to deliver an important project under a tight deadline.", "You plan, prioritize and make clear sacrifices to deliver on time."],
+["DR2", 3, "Tell me about a time when you had significant, unanticipated obstacles to overcome in achieving a key goal.", "You keep going when things break, and you find another way."],
+["DR3", 3, "Tell me about a time when you not only met a goal but considerably exceeded expectations.", "You aim higher than the target, and the result came from your work, not luck."],
+["DR4", 3, "Tell me about a time when you or your team were more than half way to meeting a goal when you realized it may not be the right goal or may have unintended consequences.", "You care about the right result, not just about hitting the number."],
+["DR5", 3, "Give me an example of a mission or goal you didn’t think was achievable.", "You stay positive in a hard situation and break a big goal into steps."],
+["DR6", 3, "Tell me about a time when you did not effectively manage your projects and something did not get completed on time.", "You own a failure honestly and now manage priorities better."],
+["DD1", 4, "Tell me about a time when you were trying to understand a complex problem on your team and you had to dig into the details to figure it out.", "You go into the details yourself instead of relying on summaries."],
+["DD2", 4, "Tell me about a situation that required you to dig deep to get to the root cause.", "You keep asking why until you find the true cause, not a symptom."],
+["DD3", 4, "Tell me about a problem you had to solve that required in-depth thought and analysis.", "You think in a structured way and can prove your conclusion."],
+["DD4", 4, "Walk me through a big problem or issue in your organization that you helped to solve.", "You can take a large, messy problem from first signal to lasting fix."],
+["DD5", 4, "Tell me about a specific metric you have used to identify a need for a change in your department.", "You use the right metric to find a problem and drive a change."],
+["DD6", 4, "Have you ever created a metric that helped identify a need for a change in your department?", "You notice when existing metrics miss something, and you build a better one."],
+["ET1", 5, "Tell me about a time when you had to communicate a change in direction that you anticipated people would have concerns with.", "You take concerns seriously, explain openly, and bring people with you."],
+["ET2", 5, "Give me an example of a tough or critical piece of feedback you received.", "You take criticism without defending yourself, and you really change."],
+["ET3", 5, "Describe a time when you needed to influence a peer who had a differing opinion about a shared goal.", "You convince with listening and facts, not with rank or pressure."],
+["ET4", 5, "Give me an example of a time when you were not able to meet a commitment.", "You warn people early, take responsibility, and repair the trust."],
+["ET5", 5, "Tell me about a time when your team’s goals were out of alignment with another team you relied on in order to meet your goal.", "You find a shared goal and work with other teams instead of blaming them."],
+["ET6", 5, "Tell me about a time when you uncovered a significant problem in your team.", "You raise bad news openly and quickly, even about your own team."],
+["ET7", 5, "Describe a time when you improved morale and productivity on your team.", "You notice how people feel, find the cause, and fix it."],
+["ET8", 5, "Tell me about a time when a team member was struggling at work and you stepped in to help out.", "You help others without being asked and without making them look bad."],
+["FR1", 6, "Give me an example of how you have helped save costs or eliminate waste within your role or organization.", "You treat company money as your own and look for waste."],
+["FR2", 6, "Describe a time when you had to get a project or initiative completed with limited resources.", "You can focus on what matters most and still deliver with little."],
+["FR3", 6, "Tell me about a time when you didn’t have enough resources to do something you felt was important but found a creative way to get it done anyway.", "You do not wait for resources; you find a smart way around."],
+["FR4", 6, "Tell me about a time when you had to make tradeoffs between quality and cost.", "You know where quality matters and where cheaper is good enough."],
+["FR5", 6, "Tell me about a time when you generated a creative solution to a problem or project without requiring additional resources.", "You solve problems with ideas first, not with money or people."],
+["FR6", 6, "Give an example of a time you requested additional funding/budget to complete a project.", "You ask for money only after trying other ways, and with a clear return."],
+["HB1", 7, "Tell me about a time when you strongly disagreed with your manager or peer on something you considered very important to the business.", "You speak up to people above you, with facts and respect."],
+["HB2", 7, "Describe a time when you took an unpopular stance in a meeting with peers and your leader.", "You can stand alone with an opinion when it matters."],
+["HB3", 7, "Often, we must make decisions as a group. Give me an example of a time you committed to a group decision even though you disagreed.", "You can lose an argument and still fully support the decision."],
+["HB4", 7, "Describe a time when you felt really strongly about something on a project but the team decided to go in a different direction.", "You know how hard to push, and when to stop and move on."],
+["HB5", 7, "Tell me about a time when you pushed back against a decision that negatively impacted your team.", "You protect your team with data and options, not with complaints."],
+["HB6", 7, "Give me an example of when you submitted a great idea to your manager and they did not support it.", "You handle a no well: you learn why and improve the idea."],
+["HB7", 7, "Describe a time when you had to support a business initiative that you didn’t agree with.", "You carry a decision as your own and do not speak against it."],
+["HB8", 7, "Tell me about a time when the business gained something because you persisted for a length of time.", "You stay with an important issue even when others lose interest."],
+["HD1", 8, "Tell me about a time when you helped one of your team members develop their career.", "You care about other people’s careers and give them real chances."],
+["HD2", 8, "Tell me about a time when you invested in an employee’s development.", "You put real time into others and learn when it does not work."],
+["HD3", 8, "Give me an example of a time you provided feedback to develop the strengths of someone on your team.", "You see people’s strengths and give clear, useful feedback."],
+["HD4", 8, "Tell me about a time when you provided coaching for a team member.", "You help people think for themselves instead of giving answers."],
+["IH1", 9, "Describe a time when you refused to compromise your standards around quality/customer service, and so on.", "You protect quality even when an easier way is available."],
+["IH2", 9, "Tell me about a time when you were unsatisfied with the way things were in your team or organization.", "You do not accept “good enough”, and you act instead of complaining."],
+["IH3", 9, "Tell me about a time when you worked to improve the quality of a product/service/solution that was already getting good customer feedback.", "You keep improving, even when customers are already happy."],
+["IH4", 9, "Tell me about a time when you had to make a decision between standards and delivery.", "You know what can never be compromised and what can wait."],
+["IH5", 9, "Give me an example of a goal you’ve had where you wish you had done better.", "You are self-critical, even about a goal you reached."],
+["IH6", 9, "Describe the most significant continuous improvement project that you led.", "You can lead lasting improvement, not just a one-time fix."],
+["IS1", 10, "Give me an example of a complex problem you solved with a simple solution.", "You can cut through complexity and find the simple answer."],
+["IS2", 10, "Describe the most innovative thing you’ve done and why you thought it was innovative.", "You create new solutions and can explain why they were really new."],
+["IS3", 10, "Tell me about a time when you were able to make something simpler for customers.", "You remove effort for customers, not only for your own team."],
+["IS4", 10, "Describe a time when you influenced and drove new thinking and innovation out of your team.", "You create space for others’ ideas, and those ideas become real."],
+["IS5", 10, "Tell me about a time when you had a challenging problem or situation that the usual approach wouldn’t address.", "You try a new approach when the standard one fails."],
+["IS6", 10, "Tell me about a novel idea you had or decision you made that had a big impact on your business.", "Your ideas are original and also bring real business results."],
+["LC1", 11, "Tell me about a time when you realized you needed a deeper level of subject matter expertise to do your job well.", "You see your own knowledge gap and close it before it hurts."],
+["LC2", 11, "Describe a time when you took on work outside of your comfort area.", "You take on new things and learn fast enough to deliver."],
+["LC3", 11, "Tell me about a time when you didn’t know what to do next or how to solve a challenging problem.", "You can move forward when no one has the answer."],
+["LC4", 11, "We all have things about ourselves we’d like to improve on at work. Give me an example of something that you’ve worked on to improve your overall work effectiveness.", "You know your weak points and work on them with a plan."],
+["LC5", 11, "Give me an example of a time when you explored a new or unexpected area of an existing space.", "You are curious and look where others do not."],
+["LC6", 11, "Describe a time when someone on your team challenged you to think differently about a problem.", "You stay open when challenged and can change your mind."],
+["LC7", 11, "Tell me about a time when you used external trends to improve your own company’s products or services.", "You look outside the company and turn trends into action."],
+["OW1", 12, "Tell me about a time when you took on something significant outside your area of responsibility.", "You never say “that’s not my job” when something needs fixing."],
+["OW2", 12, "Describe a time when you didn’t think you were going to meet a commitment you promised.", "You see risk early, speak up, and still fight for the result."],
+["OW3", 12, "Give me an example of an initiative you undertook because you saw that it could benefit the whole company or your customers, but wasn’t within any group’s individual responsibility so nothing was being done.", "You fix problems that nobody owns, for the good of the whole company."],
+["OW4", 12, "Tell me about a time when you made a hard decision to sacrifice short term gain for something that would create long term value for the business.", "You think long term, even if it makes you look worse today."],
+["OW5", 12, "Describe a time when you had to transition a project you owned to a new owner.", "You make sure your work survives without you."],
+["OW6", 12, "Tell me about a time when you saw a peer struggling and decided to step in and help.", "You help others succeed because you care about the overall result."],
+["TB1", 13, "Tell me about time when you were working on an initiative or goal and saw an opportunity to do something much bigger or better than the initial focus.", "You see the bigger opportunity behind a small task."],
+["TB2", 13, "Give me an example of how you have changed the direction or view of a specific function/department and helped them embrace a new way of thinking.", "You can change how a whole team thinks, not only what it does."],
+["TB3", 13, "Give me an example of a time you proposed a novel approach to a problem.", "You think beyond the usual solution and test it properly."],
+["TB4", 13, "Tell me about a time when you drove adoption for your vision/ideas.", "You can turn an idea into something people really use."],
+["TB5", 13, "Give me an example of an idea or vision you had which was adopted by global stakeholders.", "Your ideas work beyond your own team and country, and you can win others over."],
+["TB6", 13, "Tell me about a time when you thought differently to improve a process that was working.", "You question what already works and look for better."],
+["EB1", 14, "Tell me a time when you helped build a more inclusive working environment.", "You notice who is left out and change something about it."],
+["EB2", 14, "Tell me about a time when you advocated for someone who had less influence or seniority than you.", "You use your position to help people who are heard less."],
+["EB3", 14, "Describe a time when you implemented a change at work aimed at improving the work experience of yourself or coworkers.", "You care about how people work, not only about results."],
+["EB4", 14, "Describe a time when you promoted diversity, equity, or inclusion in the workplace.", "You take real action for fairness, not just good words."],
+["EB5", 14, "Tell me about a time when you showed compassion toward someone during a stressful or high-pressure situation.", "You see when someone is struggling and respond with care."],
+["EB6", 14, "Tell me about a time when you supported or empowered someone else on your team to achieve a professional or personal goal.", "You help others reach their goals, even if you gain nothing directly."],
+["EB7", 14, "Give me an example of a time when you organized or participated in an initiative to foster an enjoyable work environment.", "You help create a team where people like to work."],
+["EB8", 14, "Tell me about a time when you noticed someone was being excluded or treated unfairly.", "You do not look away; you act with respect and courage."],
+["SS1", 15, "Tell me about a time you worked on a project that had impact beyond your immediate client/customer/organization.", "You think about the effects of your work on people outside your team."],
+["SS2", 15, "Tell me about a time when you decided to change a decision because of unintended consequences for your customers.", "You notice harm to customers and are willing to reverse your own decision."],
+["SS3", 15, "Tell me about a time when you changed course because of the negative impact you were going to cause to a third-party.", "You treat partners fairly, even when it costs you something."],
+["SS4", 15, "Tell me a time when you thought carefully about social responsibility as a critical aspect of your decision making.", "You include what is right for society in business decisions."],
+["SS5", 15, "Tell me about a time when you considered everyone who was affected by your work, not just your direct customers or people within your organization.", "You think of everyone affected before you act, not after."],
+["SS6", 15, "Describe a time when you had to balance growth or perceived progress with environmental or societal impacts.", "You can grow the business and still take care of the environment."],
+["SS7", 15, "Tell me about a time where you realized a project you were working on would have unintended, and perhaps undesired, consequences in the future.", "You think ahead about what could go wrong if your project succeeds."],
+["SS8", 15, "Tell me about a time you left something better than how you found it.", "You leave lasting improvements, even when no one asks for them."]
+];
+const KEY='lp-quiz-v1',$=i=>document.getElementById(i),by=Object.fromEntries(Q.map(q=>[q[0],q]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// marks: id -> 1 known, 0 practice again. r: the current round
+let s={marks:{},r:null,which:'all',size:'10'};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.marks)s={...s,...o}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const missed=()=>Q.filter(q=>s.marks[q[0]]===0);
+const options=id=>{const p=by[id][1];return mix([p,...mix(P.map((_,i)=>i).filter(i=>i!==p)).slice(0,3)])};
+function begin(list,single){s.r={ids:list.map(q=>q[0]),i:0,res:{},single,opts:null,pick:null,open:false};save();draw(true)}
+function newRound(){
+  let l=s.which==='all'?Q:s.which==='missed'?missed():Q.filter(q=>q[1]===+s.which);
+  if(!l.length)l=Q;
+  begin(mix(l).slice(0,+s.size),/^\d+$/.test(s.which));
+}
+function mark(v){const r=s.r,id=r.ids[r.i];s.marks[id]=v;r.res[id]=v;r.i++;r.opts=null;r.pick=null;r.open=false;save();draw(true)}
+function choose(i){const r=s.r;if(r.open)return;r.pick=i;r.open=true;save();draw()}
+function draw(focus){
+  const r=s.r,n=r.ids.length,done=r.i>=n,v=$('view');
+  $('count').textContent=done?'Round finished':'Question '+(r.i+1)+' of '+n;
+  $('bar').firstChild.style.width=100*r.i/n+'%';
+  const m=missed().length,k=Q.filter(q=>s.marks[q[0]]===1).length;
+  $('total').textContent='Overall: you know '+k+' of '+Q.length+' questions, '+m+' to practice again. Saved on this device only.';
+  $('which').innerHTML='<option value="all">All principles</option><option value="missed">Practice again ('+m+')</option>'+P.map((p,i)=>'<option value="'+i+'">'+esc(p)+'</option>').join('');
+  $('which').value=s.which;$('size').value=s.size;
+  if(done){
+    const bad=r.ids.filter(i=>!r.res[i]);
+    v.innerHTML='<h2 tabindex="-1">You knew '+(n-bad.length)+' of '+n+'</h2>'+(bad.length?'<p class="hint">Look at these again:</p><ul>'+bad.map(i=>'<li><b>'+esc(P[by[i][1]])+'</b>'+esc(by[i][2])+'</li>').join('')+'</ul><button class="main" id="again">Repeat these '+bad.length+'</button>':'')+'<button class="plain" id="fresh">Start a new round</button>';
+    if(bad.length)$('again').onclick=()=>begin(mix(bad.map(i=>by[i])),r.single);
+    $('fresh').onclick=newRound;
+  }else{
+    const q=by[r.ids[r.i]];if(!r.opts){r.opts=options(q[0]);save()}
+    let h='<h2 tabindex="-1">'+esc(q[2])+'</h2>';
+    if(!r.open)h+='<p class="hint">Say what the interviewer wants to see'+(r.single?'.':', then pick the principle.')+'</p>';
+    if(!r.single)h+='<div class="opts">'+r.opts.map(o=>'<button data-o="'+o+'"'+(r.open?' disabled':'')+' class="'+(r.open?(o===q[1]?'ok':o===r.pick?'no':''):'')+'">'+esc(P[o])+(r.open?(o===q[1]?' (correct)':o===r.pick?' (your pick)':''):'')+'</button>').join('')+'</div>';
+    if(r.open)h+='<div class="ans" role="status"><h3>The interviewer wants to see</h3><p class="want">'+esc(q[3])+'</p><h3>Principle</h3><p>'+esc(P[q[1]])+'</p></div><div class="two"><button id="bad">Practice again</button><button id="good" class="main">I knew it</button></div>';
+    else h+='<button class="'+(r.single?'main':'plain')+'" id="show">Show the answer</button>';
+    v.innerHTML=h;
+    v.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>choose(+b.dataset.o));
+    if(r.open){$('bad').onclick=()=>mark(0);$('good').onclick=()=>mark(1);$('good').scrollIntoView({block:'nearest'})}
+    else $('show').onclick=()=>choose(null);
+  }
+  if(focus){scrollTo(0,0);v.querySelector('h2').focus({preventScroll:true})}
+}
+$('which').onchange=e=>{s.which=e.target.value;save()};
+$('size').onchange=e=>{s.size=e.target.value;save()};
+$('start').onclick=()=>{$('setup').open=false;newRound()};
+if(s.r&&s.r.ids.every(i=>by[i]))draw();else newRound();
+}
+</script></body></html>
