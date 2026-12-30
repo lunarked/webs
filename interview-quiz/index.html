@@ -30,11 +30,13 @@ h3{font-size:16px;font-weight:800;margin:18px 0 8px}li span{display:block;color:
 details{margin-top:28px;border-top:1.5px solid var(--line)}summary{cursor:pointer;font-weight:600;padding:13px 0;min-height:48px}
 label{display:block;font-size:15px;font-weight:600;margin-bottom:12px}label select{margin-top:4px}
 ul{list-style:none;padding:0;margin:0 0 16px}li{padding:10px 0;border-top:1px solid var(--line)}li b{display:block;color:var(--red);font-size:15px}
+nav{display:flex;align-items:center;gap:8px;margin-bottom:18px}nav span{font-size:14px;font-weight:600;color:var(--soft)}#groups{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;flex:1}#groups button{padding:0;min-height:44px;text-align:center}#groups [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 </style></head><body><main>
 <header><h1>Interview question quiz</h1><span id="count"></span></header>
 <div id="bar"><i></i></div>
+<nav aria-label="Question groups"><span>Group</span><div id="groups"></div></nav>
 <section id="view"></section>
-<details id="setup"><summary>Change the round</summary>
+<details id="setup"><summary>Mixed round or one principle</summary>
 <label>Principle<select id="which"></select></label>
 <label>Number of questions<select id="size"><option value="10">10</option><option value="25">25</option><option value="999">All</option></select></label>
 <button class="main" id="start">Start new round</button>
@@ -156,10 +158,12 @@ const Q=[
 const KEY='lp-quiz-v1',$=i=>document.getElementById(i),by=Object.fromEntries(Q.map(q=>[q[0],q]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// group A holds the first question of every principle, B the second, and so on
+const G=[...'ABCDEFGH'],grp=q=>G[+q[0].slice(2)-1],inG=g=>Q.filter(q=>grp(q)===g);
 // lines that mean nearly the same thing: never offered as a wrong answer to each other
 const NEAR=['BF6 OW2 SS7 DR2','ET8 OW6 EB2 EB5 EB6 HD1 HD2 HD3 HD4','AR4 AR5 AR6 LC6 DR6 ET2 ET4 IH5 SS2','IS1 IS2 IS5 IS6 TB1 TB3 TB6 FR3 FR5 LC5 IH3 DD6 AR2','SS1 SS5 OW3 OW5 SS8 IH6 DD4','IH2 IH3 TB6 SS8 OW1 OW3 BF6','EB1 EB2 EB4 EB8 AR7 ET8','ET7 EB3 EB7 EB5','FR4 IH4 IH1','AR1 AR2 BF1 BF2 BF4 BF5 LC3','CO5 DD5 DD6 DR4','CO7 HB1 HB5 CO8','ET1 ET3 HB1 HB5 TB2 TB4 TB5 AR3 AR7 ET5','DR1 FR2 BF2 DR5','DR2 HB8 LC3 FR3'].map(x=>x.split(' '));
 const near=(a,b)=>by[a][1]===by[b][1]||NEAR.some(g=>g.includes(a)&&g.includes(b));
-// marks: id -> 1 known, 0 practice again. r: the current round (v 2: two steps per question)
+// marks: id -> 1 known, 0 practice again. r: the current round (v 3: g is its group, or null for a mixed round)
 let s={marks:{},r:null,which:'all',size:'10'};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.marks)s={...s,...o}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
@@ -168,7 +172,9 @@ const names=id=>{const p=by[id][1];return mix([p,...mix(P.map((_,i)=>i).filter(i
 const wants=id=>{const o=[id];for(const q of mix(Q)){if(o.length===4)break;if(o.every(x=>!near(x,q[0])))o.push(q[0])}return mix(o)};
 // step 0: what the interviewer wants, step 1: principle, step 2: both answered
 const card=()=>({step:0,w:null,p:null,wo:null,po:null});
-function begin(list,single){s.r={v:2,ids:list.map(q=>q[0]),i:0,res:{},single,c:card()};save();draw(true)}
+function begin(list,single,g){s.r={v:3,g:g||null,ids:list.map(q=>q[0]),i:0,res:{},single,c:card()};save();draw(true)}
+// a group round always asks every question of the group, known or not
+function group(g){begin(mix(inG(g)),false,g)}
 function newRound(){
   let l=s.which==='all'?Q:s.which==='missed'?missed():Q.filter(q=>q[1]===+s.which);
   if(!l.length)l=Q;
@@ -187,23 +193,26 @@ function list(k,opts,label,right,pick,done){
 }
 function draw(focus){
   const r=s.r,n=r.ids.length,done=r.i>=n,v=$('view');
-  $('count').textContent=done?'Round finished':'Question '+(r.i+1)+' of '+n;
+  $('count').textContent=(r.g?'Group '+r.g+': ':'')+(done?'finished':(r.i+1)+' of '+n);
+  $('groups').innerHTML=G.map(g=>'<button data-g="'+g+'" aria-label="Test group '+g+', '+inG(g).length+' questions" aria-pressed="'+(g===r.g)+'">'+g+'</button>').join('');
+  $('groups').querySelectorAll('button').forEach(b=>b.onclick=()=>group(b.dataset.g));
   $('bar').firstChild.style.width=100*r.i/n+'%';
   const m=missed().length,k=Q.filter(q=>s.marks[q[0]]===1).length;
-  $('total').textContent='Overall: you know '+k+' of '+Q.length+' questions, '+m+' to practice again. Saved on this device only.';
-  $('which').innerHTML='<option value="all">All principles</option><option value="missed">Practice again ('+m+')</option>'+P.map((p,i)=>'<option value="'+i+'">'+esc(p)+'</option>').join('');
+  $('total').textContent='Overall: you know '+k+' of '+Q.length+' questions, '+m+' are not right yet. Saved on this device only.';
+  $('which').innerHTML='<option value="all">All principles</option><option value="missed">Not right yet ('+m+')</option>'+P.map((p,i)=>'<option value="'+i+'">'+esc(p)+'</option>').join('');
   $('which').value=s.which;$('size').value=s.size;
   if(done){
-    const all=r.ids.map(i=>r.res[i]),bad=r.ids.filter(i=>!(r.res[i][0]&&r.res[i][1]));
-    v.innerHTML='<h2 tabindex="-1">You knew '+(n-bad.length)+' of '+n+'</h2>'+(r.single?'':'<p>What the interviewer wants to see: <b>'+all.filter(x=>x[0]).length+' of '+n+'</b><br>Principle: <b>'+all.filter(x=>x[1]).length+' of '+n+'</b></p>')+(bad.length?'<p class="hint">Look at these again:</p><ul>'+bad.map(i=>'<li><b>'+esc(P[by[i][1]])+'</b>'+esc(by[i][2])+'<span>'+esc(by[i][3])+'</span></li>').join('')+'</ul><button class="main" id="again">Repeat these '+bad.length+'</button>':'')+'<button class="plain" id="fresh">Start a new round</button>';
+    const nx=r.g&&G[G.indexOf(r.g)+1],all=r.ids.map(i=>r.res[i]),bad=r.ids.filter(i=>!(r.res[i][0]&&r.res[i][1]));
+    v.innerHTML='<h2 tabindex="-1">Both right: '+(n-bad.length)+' of '+n+'</h2>'+(r.single?'':'<p>What the interviewer wants to see: <b>'+all.filter(x=>x[0]).length+' of '+n+'</b><br>Principle: <b>'+all.filter(x=>x[1]).length+' of '+n+'</b></p>')+'<button class="main" id="fresh">'+(r.g?'Test group '+r.g+' again':'Start a new round')+'</button>'+(nx?'<button class="plain" id="nextg">Go to group '+nx+'</button>':'')+(bad.length?'<p class="hint" style="margin-top:14px">Look at these again:</p><ul>'+bad.map(i=>'<li><b>'+esc(P[by[i][1]])+'</b>'+esc(by[i][2])+'<span>'+esc(by[i][3])+'</span></li>').join('')+'</ul><button class="plain" id="again">Repeat only these '+bad.length+'</button>':'');
     if(bad.length)$('again').onclick=()=>begin(mix(bad.map(i=>by[i])),r.single);
-    $('fresh').onclick=newRound;
+    if(nx)$('nextg').onclick=()=>group(nx);
+    $('fresh').onclick=()=>r.g?group(r.g):newRound();
   }else{
     const q=by[r.ids[r.i]],c=r.c;
     if(!c.wo){c.wo=wants(q[0]);c.po=names(q[0]);save()}
     let h='<h2 tabindex="-1">'+esc(q[2])+'</h2><h3>'+(r.single?'':'Step 1: ')+'What does the interviewer want to see?</h3>'+list('w',c.wo,o=>by[o][3],q[0],c.w,c.step>0);
     if(!r.single&&c.step>0)h+='<h3 id="s2">Step 2: Which principle is it?</h3>'+list('p',c.po,o=>P[o],q[1],c.p,c.step>1);
-    if(c.step>1){const x=r.res[q[0]];h+='<p role="status"><b>'+(x[0]&&x[1]?'You knew this one.':'Marked to practice again.')+'</b></p><button class="main" id="next">'+(r.i+1<n?'Next question':'See your result')+'</button>'}
+    if(c.step>1){const x=r.res[q[0]];h+='<p role="status"><b>'+(x[0]&&x[1]?'Both right.':'Not right yet.')+'</b></p><button class="main" id="next">'+(r.i+1<n?'Next question':'See your result')+'</button>'}
     else h+='<button class="plain" id="show">I don\'t know, show me</button>';
     v.innerHTML=h;
     v.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(b.dataset.o));
@@ -215,6 +224,8 @@ function draw(focus){
 $('which').onchange=e=>{s.which=e.target.value;save()};
 $('size').onchange=e=>{s.size=e.target.value;save()};
 $('start').onclick=()=>{$('setup').open=false;newRound()};
-if(s.r&&s.r.v===2&&s.r.ids.every(i=>by[i]))draw();else newRound();
+if(s.r&&s.r.v===3&&s.r.ids.every(i=>by[i]))draw();else group('A');
 }
+</script><script>
+fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^[0-9a-f]{7}$/.test(t)&&t!=='6249582'&&location.search!=='?v='+t)location.replace('?v='+t)}).catch(()=>{});
 </script></body></html>
