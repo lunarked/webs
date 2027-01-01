@@ -177,13 +177,15 @@ section i{font-style:normal;font-weight:600;color:var(--soft);width:11px;flex:no
 {
 const g=document.getElementById('g');let c='All';
 try{c=localStorage.getItem('lp-cards-g')||c}catch(e){}
+// c: 'All' or the chosen letters, such as 'AC'
 const show=x=>{
-  for(const b of g.children)b.setAttribute('aria-pressed',b.textContent===x);
-  for(const d of document.querySelectorAll('main div'))d.hidden=x!=='All'&&d.dataset.g!==x;
+  c=x;
+  for(const b of g.children)b.setAttribute('aria-pressed',x==='All'?b.textContent===x:x.includes(b.textContent));
+  for(const d of document.querySelectorAll('main div'))d.hidden=x!=='All'&&!x.includes(d.dataset.g);
   for(const s of document.querySelectorAll('section'))s.hidden=!s.querySelector('div:not([hidden])');
   try{localStorage.setItem('lp-cards-g',x)}catch(e){}
 };
-for(const x of ['All',...'ABCDEFGH']){const b=document.createElement('button');b.textContent=x;b.onclick=()=>{show(x);scrollTo(0,0)};g.append(b)}
+for(const x of ['All',...'ABCDEFGH']){const b=document.createElement('button');b.textContent=x;b.onclick=()=>{show(x==='All'||c==='All'?x:(c.includes(x)?c.replace(x,''):c+x)||'All');scrollTo(0,0)};g.append(b)}
 show(c);
 // parts: p principle, w what the interviewer wants to see, q question; at least one stays on
 let on='pwq';
@@ -192,6 +194,6 @@ const parts=()=>{for(const b of document.querySelectorAll('#v button')){const y=
 for(const b of document.querySelectorAll('#v button'))b.onclick=()=>{const k=b.dataset.p,n=on.includes(k)?on.replace(k,''):on+k;if(n)on=n;parts();try{localStorage.setItem('lp-cards-v',on)}catch(e){}};
 parts();
 // phones keep old copies: compare with version.txt and reload once under a new address
-fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^[0-9a-f]{7}$/.test(t)&&t!=='fe81590'&&location.search!=='?v='+t)location.replace('?v='+t)}).catch(()=>{});
+fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^[0-9a-f]{7}$/.test(t)&&t!=='2f302ba'&&location.search!=='?v='+t)location.replace('?v='+t)}).catch(()=>{});
 }
 </script></body></html>
